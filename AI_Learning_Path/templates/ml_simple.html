@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}ML Dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-brain"></i> Machine Learning Dashboard</h2>
+    
+    <!-- Prediction Card -->
+    <div class="card mb-4">
+        <div class="card-body text-center">
+            <h4 class="card-title">AI Learning Assistant</h4>
+            <p class="text-muted">Get personalized learning recommendations powered by AI</p>
+            <button id="predictBtn" class="btn btn-primary btn-lg">
+                <i class="fas fa-robot"></i> Get AI Recommendation
+            </button>
+            <div id="predictionResult" class="mt-3" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <!-- Performance -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4 class="card-title">Model Performance</h4>
+            <div class="text-center mb-4">
+                <img src="data:image/png;base64,{{ metrics_chart }}" 
+                     class="img-fluid rounded" 
+                     style="max-width: 80%;" 
+                     alt="Model Metrics">
+            </div>
+            
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="display-6 text-primary">{{ "%.3f"|format(metrics.r2) }}</div>
+                    <p class="text-muted">R² Score</p>
+                    {% if metrics.r2 >= 0.7 %}
+                    <span class="badge bg-success">Excellent</span>
+                    {% elif metrics.r2 >= 0.5 %}
+                    <span class="badge bg-warning">Good</span>
+                    {% else %}
+                    <span class="badge bg-danger">Fair</span>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <div class="display-6 text-success">{{ "%.3f"|format(metrics.mae) }}</div>
+                    <p class="text-muted">MAE</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="display-6 text-warning">{{ metrics.samples }}</div>
+                    <p class="text-muted">Test Samples</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="display-6 text-info">{{ "%.3f"|format(metrics.mse) }}</div>
+                    <p class="text-muted">MSE</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Feature Importance -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4 class="card-title">Feature Importance</h4>
+            <p class="text-muted">What factors most influence learning potential</p>
+            <div class="text-center">
+                <img src="data:image/png;base64,{{ importance_chart }}" 
+                     class="img-fluid rounded" 
+                     style="max-width: 90%;" 
+                     alt="Feature Importance">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Model Info -->
+    <div class="card">
+        <div class="card-body">
+            <h4 class="card-title">About This AI Model</h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-cogs"></i> Technical Details</h5>
+                    <ul>
+                        <li><strong>Algorithm:</strong> Random Forest Regressor</li>
+                        <li><strong>Features:</strong> 9 learning metrics</li>
+                        <li><strong>Training Data:</strong> 100 synthetic samples</li>
+                        <li><strong>Target:</strong> Learning Potential (0-100%)</li>
+                        <li><strong>Validation:</strong> 80/20 train-test split</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5><i class="fas fa-lightbulb"></i> How It Works</h5>
+                    <p>The AI analyzes your learning patterns, assessment scores, and study habits to predict optimal learning path.</p>
+                    <div class="alert alert-info">
+                        <strong>Research Basis:</strong> Based on "Personalized Learning Recommendation using Machine Learning"
+                    </div>
+                    <div class="alert alert-success">
+                        <i class="fas fa-chart-line"></i>
+                        <strong>Dataset Preparation:</strong> Feature extraction → Normalization → Training → Evaluation
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('predictBtn').addEventListener('click', function() {
+    const btn = this;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+    btn.disabled = true;
+    
+    fetch('/api/ml/predict')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const resultDiv = document.getElementById('predictionResult');
+                resultDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        <h5><i class="fas fa-chart-line"></i> AI Analysis Complete</h5>
+                        <div class="row mt-3">
+                            <div class="col-md-4 text-center">
+                                <div class="display-4 text-primary">${data.prediction}%</div>
+                                <small class="text-muted">Learning Potential</small>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h3><span class="badge bg-warning">${data.level}</span></h3>
+                                <small class="text-muted">Recommended Level</small>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="display-6 text-info">${data.confidence}%</div>
+                                <small class="text-muted">AI Confidence</small>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <strong><i class="fas fa-bullseye"></i> Recommendation:</strong> 
+                            Study at <strong>${data.pace}</strong> focusing on ${data.level.toLowerCase()} level topics.
+                        </div>
+                        <div class="mt-2">
+                            <strong><i class="fas fa-lightbulb"></i> Insight:</strong> 
+                            Based on your learning patterns, this pace will optimize your progress.
+                        </div>
+                    </div>
+                `;
+                resultDiv.style.display = 'block';
+            } else {
+                alert('Error: ' + data.error);
+            }
+            btn.innerHTML = '<i class="fas fa-robot"></i> Get AI Recommendation';
+            btn.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            btn.innerHTML = '<i class="fas fa-robot"></i> Get AI Recommendation';
+            btn.disabled = false;
+        });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Take Assessment{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="text-center mb-4"><i class="fas fa-pencil-alt"></i> Skills Assessment</h2>
+                
+                <div class="alert alert-info mb-4">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Category:</strong> {{ category }}
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Current Level:</strong> 
+                            <span class="skill-level level-{{ current_level|lower }}">{{ current_level }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Target Level:</strong> 
+                            <span class="skill-level level-{{ target_level|lower }}">{{ target_level }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="POST" action="{{ url_for('submit_assessment') }}">
+                    {% for question in questions %}
+                    <div class="assessment-question">
+                        <h5>Question {{ loop.index }}: {{ question.question }}</h5>
+                        <div class="mb-3">
+                            {% for option in question.options %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" 
+                                       name="question_{{ question.id }}" 
+                                       id="q{{ question.id }}_{{ loop.index0 }}" 
+                                       value="{{ loop.index0 }}" required>
+                                <label class="form-check-label" for="q{{ question.id }}_{{ loop.index0 }}">
+                                    {{ option }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <small class="text-muted">
+                            <i class="fas fa-star"></i> Points: {{ question.points }}
+                        </small>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-paper-plane"></i> Submit Assessment
+                        </button>
+                        <p class="text-muted mt-2">
+                            <i class="fas fa-info-circle"></i> You will receive immediate results and a personalized study plan.
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

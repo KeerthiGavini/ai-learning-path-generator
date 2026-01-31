@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+{% block title %}Study Plan Result{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="text-center mb-4"><i class="fas fa-graduation-cap"></i> Your Personalized Study Plan</h2>
+                
+                <!-- Assessment Results -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h4><i class="fas fa-chart-line"></i> Assessment Results</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <div class="display-4 text-primary">{{ "%.1f"|format(assessment.total_score) }}%</div>
+                                <p class="text-muted">Overall Score</p>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="display-4">
+                                    {% if study_plan.skill_level == 'Beginner' %}
+                                    <span class="level-badge level-beginner">Beginner</span>
+                                    {% elif study_plan.skill_level == 'Intermediate' %}
+                                    <span class="level-badge level-intermediate">Intermediate</span>
+                                    {% elif study_plan.skill_level == 'Advanced' %}
+                                    <span class="level-badge level-advanced">Advanced</span>
+                                    {% else %}
+                                    <span class="level-badge level-expert">Expert</span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-muted">Skill Level</p>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="display-4 text-info">{{ assessment.questions_answered }}</div>
+                                <p class="text-muted">Questions Answered</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Study Plan Overview -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h4><i class="fas fa-calendar-alt"></i> Study Plan Overview</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h5><i class="fas fa-clock"></i> Duration</h5>
+                                <p>{{ study_plan.total_duration_weeks }} weeks</p>
+                            </div>
+                            <div class="col-md-4">
+                                <h5><i class="fas fa-calendar-week"></i> Weekly Commitment</h5>
+                                <p>{{ study_plan.weekly_hours }} hours per week</p>
+                            </div>
+                            <div class="col-md-4">
+                                <h5><i class="fas fa-bullseye"></i> Focus Areas</h5>
+                                <p>{{ study_plan.focus_categories|replace('["', '')|replace('"]', '')|replace('", "', ', ') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Weekly Schedule -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h4><i class="fas fa-list-ol"></i> Weekly Learning Schedule</h4>
+                    </div>
+                    <div class="card-body">
+                        {% for week, topics in topic_details.items() %}
+                        <div class="study-plan-week">
+                            <h5>{{ week }}</h5>
+                            <div class="row">
+                                {% for topic in topics %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card topic-card">
+                                        <div class="card-body">
+                                            <h6>{{ topic.full_title }}</h6>
+                                            <p class="text-muted small">{{ topic.description[:100] }}...</p>
+                                            <div class="d-flex justify-content-between">
+                                                <span class="badge bg-secondary">{{ topic.category }}</span>
+                                                <span class="badge bg-{{ 'success' if topic.difficulty == 'Beginner' else 'warning' if topic.difficulty == 'Intermediate' else 'danger' }}">
+                                                    {{ topic.difficulty }}
+                                                </span>
+                                            </div>
+                                            <small class="text-muted"><i class="fas fa-clock"></i> {{ topic.estimated_time }} mins</small>
+                                            
+                                            <!-- Resource Recommendations -->
+                                            {% if topic.topic_id in study_plan_data.resources %}
+                                            <div class="mt-2">
+                                                <small><strong>Recommended Resources:</strong></small>
+                                                {% for resource in study_plan_data.resources[topic.topic_id] %}
+                                                <div class="resource-card">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>{{ resource.title }}</span>
+                                                        <span class="badge bg-light text-dark">{{ resource.type }}</span>
+                                                    </div>
+                                                    <small><i class="fas fa-clock"></i> {{ resource.duration }} mins</small>
+                                                    <br>
+                                                    <a href="{{ resource.url }}" target="_blank" class="btn btn-sm btn-outline-primary mt-1">
+                                                        <i class="fas fa-external-link-alt"></i> Open
+                                                    </a>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('generate_path') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-robot"></i> Generate Learning Path
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg ms-2">
+                        <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                    </a>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-lightbulb"></i> Tips for Success</h5>
+                    <ul>
+                        <li>Follow the weekly schedule consistently</li>
+                        <li>Use the recommended resources for each topic</li>
+                        <li>Take regular assessments to track progress</li>
+                        <li>Adjust your study plan as needed in your profile</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+    

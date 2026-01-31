@@ -1,0 +1,158 @@
+
+{% extends "base.html" %}
+{% block title %}EDA Dashboard{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-chart-bar"></i> Exploratory Data Analysis Dashboard</h3>
+            </div>
+            <div class="card-body">
+                <!-- Summary Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <h4>Summary Statistics</h4>
+                        {% if insights.summary_statistics %}
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="card dashboard-card">
+                                    <div class="card-body text-center">
+                                        <h2 class="display-6">{{ insights.summary_statistics.users.total }}</h2>
+                                        <p class="text-muted">Total Users</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card dashboard-card">
+                                    <div class="card-body text-center">
+                                        <h2 class="display-6">{{ "%.1f"|format(insights.summary_statistics.progress.completion_rate) }}%</h2>
+                                        <p class="text-muted">Completion Rate</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card dashboard-card">
+                                    <div class="card-body text-center">
+                                        <h2 class="display-6">{{ "%.1f"|format(insights.summary_statistics.assessments.avg_score) }}</h2>
+                                        <p class="text-muted">Avg Assessment Score</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card dashboard-card">
+                                    <div class="card-body text-center">
+                                        <h2 class="display-6">{{ "%.0f"|format(insights.summary_statistics.users.avg_study_time) }}</h2>
+                                        <p class="text-muted">Avg Study Time (min)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Visualizations -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Skill Level Distribution</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="skillChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Progress Status Distribution</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="progressChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insights -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-lightbulb"></i> Actionable Insights</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if insights.actionable_insights %}
+                                <ul class="list-group">
+                                    {% for insight in insights.actionable_insights %}
+                                    <li class="list-group-item">
+                                        <i class="fas fa-check-circle text-success"></i> {{ insight }}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <p class="text-muted">No insights available. Generate more data first.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Skill Distribution Chart
+    {% if insights.visualizations and insights.visualizations.skill_distribution %}
+    const skillCtx = document.getElementById('skillChart').getContext('2d');
+    new Chart(skillCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ insights.visualizations.skill_distribution.labels|tojson }},
+            datasets: [{
+                data: {{ insights.visualizations.skill_distribution.values|tojson }},
+                backgroundColor: ['#4CAF50', '#FFC107', '#2196F3']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+    {% endif %}
+
+    // Progress Status Chart
+    {% if insights.visualizations and insights.visualizations.progress_status %}
+    const progressCtx = document.getElementById('progressChart').getContext('2d');
+    new Chart(progressCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ insights.visualizations.progress_status.labels|tojson }},
+            datasets: [{
+                label: 'Count',
+                data: {{ insights.visualizations.progress_status.values|tojson }},
+                backgroundColor: ['#9E9E9E', '#FFC107', '#4CAF50']
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}
+        

@@ -1,0 +1,135 @@
+
+{% extends "base.html" %}
+{% block title %}Cloud Deployment{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-cloud"></i> Cloud Deployment Center</h3>
+                <p class="text-muted">Deploy your application to various cloud platforms</p>
+            </div>
+            <div class="card-body">
+                <!-- Cloud Status -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h4>Cloud Services Status</h4>
+                        <div class="cloud-status {{ 'status-success' if cloud_status else 'status-warning' }}">
+                            <i class="fas fa-{{ 'check-circle' if cloud_status else 'exclamation-triangle' }}"></i>
+                            Cloud services: {{ 'Initialized' if cloud_status else 'Not available' }}
+                        </div>
+                        <div class="cloud-status status-success">
+                            <i class="fas fa-link"></i> Deployment URL: 
+                            <a href="{{ deployment_url }}" target="_blank">{{ deployment_url }}</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deployment Options -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h4>Deployment Platforms</h4>
+                        <div class="row">
+                            {% for platform in platforms %}
+                            <div class="col-md-3 mb-3">
+                                <div class="card dashboard-card">
+                                    <div class="card-body text-center">
+                                        <i class="fab fa-{{ 
+                                            'aws' if platform == 'aws' 
+                                            else 'google' if platform == 'gcp' 
+                                            else 'docker' if platform == 'docker' 
+                                            else 'cloud' 
+                                        }} fa-3x mb-3"></i>
+                                        <h5>{{ platform|upper }}</h5>
+                                        <form method="POST" action="{{ url_for('cloud_deployment') }}">
+                                            <input type="hidden" name="platform" value="{{ platform }}">
+                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                Deploy to {{ platform|upper }}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deployment Log -->
+                {% if deployment_log %}
+                <div class="row">
+                    <div class="col-12">
+                        <h4>Deployment Log</h4>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="cloud-status {{ 
+                                    'status-success' if deployment_log.status == 'success' 
+                                    else 'status-error' 
+                                }}">
+                                    <strong>Status:</strong> {{ deployment_log.status|upper }}
+                                </div>
+                                
+                                {% if deployment_log.url %}
+                                <div class="mt-3">
+                                    <strong>Application URL:</strong>
+                                    <a href="{{ deployment_log.url }}" target="_blank">{{ deployment_log.url }}</a>
+                                </div>
+                                {% endif %}
+                                
+                                {% if deployment_log.steps %}
+                                <div class="mt-3">
+                                    <strong>Deployment Steps:</strong>
+                                    <ul class="mt-2">
+                                        {% for step in deployment_log.steps %}
+                                        <li>{{ step }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                                
+                                {% if deployment_log.error %}
+                                <div class="mt-3 alert alert-danger">
+                                    <strong>Error:</strong> {{ deployment_log.error }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Quick Links -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Quick Links</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <a href="/api/cloud/status" target="_blank" class="btn btn-outline-primary">
+                                            <i class="fas fa-api"></i> Cloud Status API
+                                        </a>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <a href="{{ deployment_url }}/admin" target="_blank" class="btn btn-outline-success">
+                                            <i class="fas fa-cogs"></i> Admin Panel
+                                        </a>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <a href="{{ deployment_url }}/api/performance" target="_blank" class="btn btn-outline-info">
+                                            <i class="fas fa-chart-line"></i> Performance Metrics
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+        

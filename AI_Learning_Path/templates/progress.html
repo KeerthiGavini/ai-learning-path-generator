@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Progress Tracking{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="card-title"><i class="fas fa-chart-line"></i> Progress Tracking</h2>
+                <p class="text-muted">Monitor your learning journey and see your improvement over time.</p>
+            </div>
+        </div>
+        
+        <!-- Stats Overview -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="display-6 text-primary">{{ "%.1f"|format(completion_rate) }}%</div>
+                        <p class="text-muted">Completion Rate</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="display-6 text-success">{{ streak_days }}</div>
+                        <p class="text-muted">Day Streak</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="display-6 text-warning">{{ "%.1f"|format(total_study_hours) }}</div>
+                        <p class="text-muted">Study Hours</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="display-6 text-info">{{ points }}</div>
+                        <p class="text-muted">Points Earned</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Chart -->
+        {% if progress_chart %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Learning Progress Over Time</h5>
+                <div class="chart-container">
+                    <img src="data:image/png;base64,{{ progress_chart }}" alt="Progress Chart" class="img-fluid">
+                </div>
+                <p class="text-muted mt-2">
+                    <i class="fas fa-info-circle"></i> This chart shows your assessment scores over time. 
+                    Green dots indicate completed assessments.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Skill Levels Chart -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Skill Proficiency Levels</h5>
+                <div class="chart-container">
+                    <img src="data:image/png;base64,{{ skill_chart }}" alt="Skill Chart" class="img-fluid">
+                </div>
+                <p class="text-muted mt-2">
+                    <i class="fas fa-info-circle"></i> This shows your current proficiency in different skill areas.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Skill Levels Details -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Skill Level Details</h5>
+                <div class="row">
+                    {% for skill, level in skill_levels.items() %}
+                    <div class="col-md-3 mb-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h6>{{ skill }}</h6>
+                                <div class="progress mt-2" style="height: 20px;">
+                                    <div class="progress-bar" style="width: {{ level }}%">
+                                        {{ "%.0f"|format(level) }}%
+                                    </div>
+                                </div>
+                                <small class="text-muted">
+                                    {% if level >= 90 %}
+                                    Expert
+                                    {% elif level >= 70 %}
+                                    Advanced
+                                    {% elif level >= 50 %}
+                                    Intermediate
+                                    {% else %}
+                                    Beginner
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

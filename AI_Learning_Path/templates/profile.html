@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h3>Profile Settings</h3>
+                <form method="POST" action="{{ url_for('profile') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" name="full_name" 
+                               value="{{ current_user.full_name or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Education Level</label>
+                        <select class="form-select" name="education_level">
+                            <option value="">Select Level</option>
+                            <option value="High School" {% if current_user.education_level == 'High School' %}selected{% endif %}>High School</option>
+                            <option value="Bachelor" {% if current_user.education_level == 'Bachelor' %}selected{% endif %}>Bachelor's Degree</option>
+                            <option value="Master" {% if current_user.education_level == 'Master' %}selected{% endif %}>Master's Degree</option>
+                            <option value="PhD" {% if current_user.education_level == 'PhD' %}selected{% endif %}>PhD</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Learning Style</label>
+                        <select class="form-select" name="learning_style">
+                            <option value="">Select Style</option>
+                            <option value="visual" {% if current_user.learning_style == 'visual' %}selected{% endif %}>Visual</option>
+                            <option value="auditory" {% if current_user.learning_style == 'auditory' %}selected{% endif %}>Auditory</option>
+                            <option value="reading" {% if current_user.learning_style == 'reading' %}selected{% endif %}>Reading/Writing</option>
+                            <option value="kinesthetic" {% if current_user.learning_style == 'kinesthetic' %}selected{% endif %}>Kinesthetic</option>
+                        </select>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Current Skill Level</label>
+                            <select class="form-select" name="current_skill_level">
+                                {% for level in difficulty_levels %}
+                                <option value="{{ level }}" 
+                                        {% if current_user.current_skill_level == level %}selected{% endif %}>
+                                    {{ level }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Target Skill Level</label>
+                            <select class="form-select" name="target_skill_level">
+                                {% for level in difficulty_levels %}
+                                <option value="{{ level }}" 
+                                        {% if current_user.target_skill_level == level %}selected{% endif %}>
+                                    {{ level }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Daily Study Time (minutes)</label>
+                        <input type="number" class="form-control" name="daily_study_time" 
+                               value="{{ current_user.daily_study_time or 60 }}" min="15" max="480">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Learning Goals</label>
+                        <textarea class="form-control" name="learning_goals" rows="3">{{ current_user.learning_goals or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Preferred Categories</label>
+                        <div class="row">
+                            {% for category in categories %}
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="preferred_categories" 
+                                           value="{{ category }}" id="{{ category|replace(' ', '_') }}"
+                                           {% if category in (current_user.get_preferred_categories() or []) %}checked{% endif %}>
+                                    <label class="form-check-label" for="{{ category|replace(' ', '_') }}">
+                                        {{ category }}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-user-circle fa-5x text-primary mb-3"></i>
+                <h4>{{ current_user.username }}</h4>
+                <p class="text-muted">{{ current_user.email }}</p>
+                <div class="mt-3">
+                    <p><strong>Current Skill:</strong> 
+                        {% if current_user.current_skill_level %}
+                        <span class="skill-level level-{{ current_user.current_skill_level|lower }}">
+                            {{ current_user.current_skill_level }}
+                        </span>
+                        {% else %}
+                        Not set
+                        {% endif %}
+                    </p>
+                    <p><strong>Target Skill:</strong> 
+                        {% if current_user.target_skill_level %}
+                        <span class="skill-level level-{{ current_user.target_skill_level|lower }}">
+                            {{ current_user.target_skill_level }}
+                        </span>
+                        {% else %}
+                        Not set
+                        {% endif %}
+                    </p>
+                    <p><strong>Last Assessment:</strong> 
+                        {% if current_user.last_assessment_score %}
+                        {{ "%.1f"|format(current_user.last_assessment_score) }}%
+                        {% else %}
+                        Not taken
+                        {% endif %}
+                    </p>
+                    <p><strong>Points:</strong> {{ current_user.points }}</p>
+                    <p><strong>Streak:</strong> {{ current_user.streak_days }} days</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+        

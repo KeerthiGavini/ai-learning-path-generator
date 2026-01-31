@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Assessment Setup{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="text-center mb-4"><i class="fas fa-clipboard-list"></i> Skills Assessment Setup</h2>
+                <p class="text-center text-muted mb-4">
+                    Tell us about your current skills and goals to get a personalized assessment.
+                </p>
+                
+                <form method="POST" action="{{ url_for('assessment_setup') }}">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Select Learning Category</label>
+                                <select class="form-select" name="category" required>
+                                    <option value="">Choose a category...</option>
+                                    {% for category in categories %}
+                                    <option value="{{ category }}">{{ category }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Daily Study Time (minutes)</label>
+                                <input type="number" class="form-control" name="daily_study_time" 
+                                       value="{{ current_user.daily_study_time or 60 }}" min="15" max="480">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Current Skill Level</label>
+                                <select class="form-select" name="current_level" required>
+                                    {% for level in difficulty_levels %}
+                                    <option value="{{ level }}" 
+                                            {% if current_user.current_skill_level == level %}selected{% endif %}>
+                                        {{ level }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">Your current proficiency level</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Target Skill Level</label>
+                                <select class="form-select" name="target_level" required>
+                                    {% for level in difficulty_levels %}
+                                    <option value="{{ level }}" 
+                                            {% if current_user.target_skill_level == level %}selected{% endif %}>
+                                        {{ level }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">What you want to achieve</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Learning Goals (Optional)</label>
+                        <textarea class="form-control" name="learning_goals" rows="3" 
+                                  placeholder="What specific skills do you want to learn?">{{ current_user.learning_goals or '' }}</textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> About the Assessment</h6>
+                        <ul class="mb-0">
+                            <li>10-15 questions based on your skill level and goals</li>
+                            <li>Immediate results with detailed scoring</li>
+                            <li>Personalized study plan based on your performance</li>
+                            <li>Resource recommendations for targeted learning</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-play-circle"></i> Start Assessment
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg ms-2">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

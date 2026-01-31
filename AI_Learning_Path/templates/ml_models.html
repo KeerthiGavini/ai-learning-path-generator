@@ -1,0 +1,177 @@
+
+{% extends "base.html" %}
+{% block title %}ML Models Dashboard{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-brain"></i> Machine Learning Models Dashboard</h3>
+                <p class="text-muted">Train, evaluate, and compare multiple ML algorithms</p>
+            </div>
+            <div class="card-body">
+                <!-- Model Training Button -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <button class="btn btn-primary" onclick="trainModels()">
+                            <i class="fas fa-play"></i> Train All Models
+                        </button>
+                        <div id="trainingStatus" class="mt-2"></div>
+                    </div>
+                </div>
+
+                <!-- Model Performance Comparison -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h4>Model Performance Comparison</h4>
+                        {% if results %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Model</th>
+                                        <th>Accuracy</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1-Score</th>
+                                        <th>CV Mean</th>
+                                        <th>CV Std</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for model_name, metrics in results.items() %}
+                                    {% if metrics and 'accuracy' in metrics %}
+                                    <tr class="ml-model-card">
+                                        <td><strong>{{ model_name|replace('_', ' ')|title }}</strong></td>
+                                        <td>{{ "%.3f"|format(metrics.accuracy) }}</td>
+                                        <td>{{ "%.3f"|format(metrics.precision) }}</td>
+                                        <td>{{ "%.3f"|format(metrics.recall) }}</td>
+                                        <td>{{ "%.3f"|format(metrics.f1_score) }}</td>
+                                        <td>{{ "%.3f"|format(metrics.cv_mean) }}</td>
+                                        <td>{{ "%.3f"|format(metrics.cv_std) }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No model results available. Click "Train All Models" to start.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Best Model Info -->
+                {% if report and report.best_model %}
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5><i class="fas fa-trophy"></i> Best Performing Model: {{ report.best_model.name|replace('_', ' ')|title }}</h5>
+                                <p>Overall Score: {{ "%.3f"|format(report.best_model.score) }}</p>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <strong>Accuracy:</strong> {{ "%.3f"|format(report.best_model.metrics.accuracy) }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>F1-Score:</strong> {{ "%.3f"|format(report.best_model.metrics.f1_score) }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>CV Mean:</strong> {{ "%.3f"|format(report.best_model.metrics.cv_mean) }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Support:</strong> {{ report.best_model.metrics.support }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Feature Importance -->
+                {% if feature_importance %}
+                <div class="row">
+                    <div class="col-12">
+                        <h4>Feature Importance</h4>
+                        <div class="row">
+                            {% for model_name, importance in feature_importance.items() %}
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6>{{ model_name|replace('_', ' ')|title }}</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="importanceChart{{ loop.index }}" height="150"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function trainModels() {
+    const statusDiv = document.getElementById('trainingStatus');
+    statusDiv.innerHTML = '<div class="alert alert-info">Training models... This may take a moment.</div>';
+    
+    fetch('/ml/train', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            statusDiv.innerHTML = '<div class="alert alert-success">Models trained successfully! Refreshing page...</div>';
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            statusDiv.innerHTML = `<div class="alert alert-danger">Error: ${data.message}</div>`;
+        }
+    })
+    .catch(error => {
+        statusDiv.innerHTML = `<div class="alert alert-danger">Error: ${error}</div>`;
+    });
+}
+
+// Feature Importance Charts
+document.addEventListener('DOMContentLoaded', function() {
+    {% if feature_importance %}
+    {% for model_name, importance in feature_importance.items() %}
+    {% if importance.importances %}
+    const ctx{{ loop.index }} = document.getElementById('importanceChart{{ loop.index }}').getContext('2d');
+    new Chart(ctx{{ loop.index }}, {
+        type: 'bar',
+        data: {
+            labels: Array.from({length: {{ importance.importances|length }}}, (_, i) => `Feature ${i+1}`),
+            datasets: [{
+                label: 'Importance',
+                data: {{ importance.importances|tojson }},
+                backgroundColor: '#667eea'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+});
+</script>
+{% endblock %}
+        

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Learn{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title"><i class="fas fa-book"></i> Continue Learning</h2>
+                
+                {% if study_plan %}
+                <div class="alert alert-info mb-4">
+                    <h5>Active Study Plan: {{ study_plan.name }}</h5>
+                    <p class="mb-0">{{ study_plan.description }}</p>
+                </div>
+                
+                <h4 class="mb-3">{{ current_week }}</h4>
+                
+                {% if topics %}
+                    {% for topic in topics %}
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5>{{ topic.title }}</h5>
+                                    <p class="text-muted">{{ topic.description }}</p>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-{{ 'success' if topic.difficulty == 'Beginner' else 'warning' if topic.difficulty == 'Intermediate' else 'danger' }}">
+                                        {{ topic.difficulty }}
+                                    </span>
+                                    <br>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock"></i> {{ topic.estimated_time }} mins
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress -->
+                            {% if topic.progress %}
+                            <div class="mb-3">
+                                <small>Progress:</small>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar" style="width: {{ topic.progress.confidence_score }}%">
+                                        {{ "%.1f"|format(topic.progress.confidence_score) }}%
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between mt-1">
+                                    <small>Status: 
+                                        <span class="badge bg-{{ 'success' if topic.progress.status == 'completed' else 'warning' }}">
+                                            {{ topic.progress.status|title }}
+                                        </span>
+                                    </small>
+                                    <small>Time spent: {{ topic.progress.time_spent }} mins</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Resources -->
+                            {% if topic.resources %}
+                            <h6 class="mt-4">Recommended Resources:</h6>
+                            <div class="row">
+                                {% for resource in topic.resources %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="resource-card">
+                                        <h6>{{ resource.title }}</h6>
+                                        <p class="text-muted small mb-2">{{ resource.description }}</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="badge bg-light text-dark">{{ resource.resource_type }}</span>
+                                            <span class="text-muted">
+                                                <i class="fas fa-clock"></i> {{ resource.duration }} mins
+                                            </span>
+                                        </div>
+                                        <a href="{{ resource.url }}" target="_blank" class="btn btn-sm btn-primary mt-2">
+                                            <i class="fas fa-external-link-alt"></i> Open Resource
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Mark Complete Form -->
+                            <form method="POST" action="{{ url_for('complete_topic', topic_id=topic.id) }}" class="mt-4">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Confidence Level (%)</label>
+                                        <input type="number" class="form-control" name="confidence" 
+                                               min="0" max="100" 
+                                               value="{{ topic.progress.confidence_score if topic.progress else 0 }}" 
+                                               required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Time Spent (minutes)</label>
+                                        <input type="number" class="form-control" name="time_spent" 
+                                               min="1" value="{{ topic.estimated_time }}" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success mt-3">
+                                    <i class="fas fa-check"></i> Mark as Completed
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                    <h5>No topics scheduled for this week</h5>
+                    <p class="text-muted">Check back later or adjust your study plan.</p>
+                </div>
+                {% endif %}
+                
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                    <h5>No Active Study Plan</h5>
+                    <p class="text-muted">Take an assessment to get a personalized study plan.</p>
+                    <a href="{{ url_for('assessment_setup') }}" class="btn btn-primary">
+                        <i class="fas fa-play-circle"></i> Start Assessment
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}ML Analytics{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-brain"></i> Machine Learning Analytics</h2>
+    
+    <!-- Get Prediction Button -->
+    <div class="card mb-4">
+        <div class="card-body text-center">
+            <h4 class="card-title">Get AI Learning Prediction</h4>
+            <p>Click below to get personalized learning recommendations</p>
+            <button id="predictBtn" class="btn btn-primary btn-lg">
+                <i class="fas fa-robot"></i> Get AI Prediction
+            </button>
+            <div id="result" class="mt-3" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <!-- Metrics -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4 class="card-title">Model Performance</h4>
+            <div class="text-center mb-4">
+                <img src="data:image/png;base64,{{ metrics_chart }}" class="img-fluid" alt="Metrics">
+            </div>
+            
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="display-6 text-primary">{{ "%.3f"|format(metrics.r2) }}</div>
+                    <p>R² Score</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="display-6 text-success">{{ "%.3f"|format(metrics.mae) }}</div>
+                    <p>MAE</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="display-6 text-warning">{{ "%.3f"|format(metrics.mse) }}</div>
+                    <p>MSE</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="display-6 text-info">{{ metrics.samples }}</div>
+                    <p>Test Samples</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Visualizations -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5>Feature Importance</h5>
+                    <img src="data:image/png;base64,{{ importance_chart }}" class="img-fluid" alt="Feature Importance">
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5>Predictions vs Actual</h5>
+                    <img src="data:image/png;base64,{{ predictions_chart }}" class="img-fluid" alt="Predictions">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Model Info -->
+    <div class="card">
+        <div class="card-body">
+            <h4 class="card-title">Model Information</h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Technical Details</h5>
+                    <ul>
+                        <li><strong>Algorithm:</strong> Random Forest Regressor</li>
+                        <li><strong>Features:</strong> 9 learning metrics</li>
+                        <li><strong>Training Samples:</strong> 150 synthetic + real data</li>
+                        <li><strong>Paper Reference:</strong> Personalized Learning Prediction</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5>How it Works</h5>
+                    <p>Analyzes your learning patterns, assessment scores, and study habits to predict optimal learning path.</p>
+                    <div class="alert alert-info">
+                        <i class="fas fa-lightbulb"></i> 
+                        <strong>Tip:</strong> The model improves with more real user data.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('predictBtn').addEventListener('click', function() {
+    const btn = this;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+    
+    fetch('/ml/predict')
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('result').innerHTML = `
+                    <div class="alert alert-success">
+                        <h5><i class="fas fa-chart-line"></i> AI Prediction Results</h5>
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <div class="display-4">${data.learning_potential}%</div>
+                                <small>Learning Potential</small>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h3><span class="badge bg-warning">${data.recommended_level}</span></h3>
+                                <small>Recommended Level</small>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="display-6">${data.confidence}%</div>
+                                <small>AI Confidence</small>
+                            </div>
+                        </div>
+                        <p class="mt-3"><strong>Recommendation:</strong> Study at <strong>${data.recommended_pace}</strong></p>
+                    </div>
+                `;
+                document.getElementById('result').style.display = 'block';
+            }
+            btn.innerHTML = '<i class="fas fa-robot"></i> Get AI Prediction';
+        })
+        .catch(error => {
+            console.error(error);
+            btn.innerHTML = '<i class="fas fa-robot"></i> Get AI Prediction';
+        });
+});
+</script>
+{% endblock %}
